@@ -51,6 +51,79 @@
         }
 
         /* ==========================================
+           追加：動く背景のアニメーション
+           ========================================== */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.45;
+            animation: floatOrb 20s infinite alternate ease-in-out;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: #d8e6dc; /* 淡いセージグリーン */
+            top: -100px;
+            left: -100px;
+        }
+
+        .orb-2 {
+            width: 450px;
+            height: 450px;
+            background: #f0e6d2; /* 淡いシャンパンゴールド */
+            bottom: -100px;
+            right: -100px;
+            animation-duration: 25s;
+            animation-direction: alternate-reverse;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: #e3efe8; /* 柔らかいミントグリーン */
+            top: 40%;
+            left: 60%;
+            animation-duration: 18s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, 60px) scale(1.1); }
+            100% { transform: translate(-30px, 20px) scale(0.95); }
+        }
+
+        /* ヘッダーのパーティクル用Canvas設定 */
+        #header-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        header .header-subtitle,
+        header h1,
+        header p {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ==========================================
            2. ヘッダー & ナビゲーション
            ========================================== */
         header {
@@ -59,6 +132,7 @@
             padding: 80px 20px 65px;
             text-align: center;
             position: relative;
+            overflow: hidden;
             border-bottom: 3px solid var(--accent);
         }
 
@@ -148,7 +222,8 @@
         }
 
         section {
-            background-color: var(--bg-card);
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(4px);
             padding: 50px 55px;
             margin-bottom: 45px;
             border-radius: 4px;
@@ -227,7 +302,6 @@
             margin-bottom: 35px;
         }
 
-        /* タイムラインの丸い装飾点 */
         .timeline-item::before {
             content: '';
             position: absolute;
@@ -403,7 +477,17 @@
 </head>
 <body>
 
+    <!-- ページ全体の動く背景（淡い光のオーブ） -->
+    <div class="bg-animation">
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        <div class="bg-orb orb-3"></div>
+    </div>
+
     <header>
+        <!-- ヘッダーの光の粒（水滴・木漏れ日風） -->
+        <canvas id="header-canvas"></canvas>
+
         <span class="header-subtitle">Graduation Research Project</span>
         <h1>マイコンを用いた自動水やり機の開発</h1>
         <p>千葉県立市川工業高等学校 課題研究</p>
@@ -662,6 +746,60 @@
     <footer>
         <p>&copy; 2026 課題研究1班  加藤蓮 / 長田和博 / 坂本颯音 / 篠田朋和 / 下村蒼真 All Rights Reserved.</p>
     </footer>
+
+    <!-- ヘッダーの光の粒を動かすスクリプト -->
+    <script>
+        const canvas = document.getElementById('header-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 50;
+                this.size = Math.random() * 2.5 + 1;
+                this.speedY = Math.random() * 0.6 + 0.2;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.4 + 0.1;
+                this.color = Math.random() > 0.5 ? '184, 155, 94' : '255, 255, 255';
+            }
+            update() {
+                this.y -= this.speedY;
+                this.x += this.speedX;
+                if (this.y < -10) this.reset();
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${this.color}, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 35; i++) {
+            particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
 
 </body>
 </html>
